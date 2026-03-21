@@ -80,3 +80,33 @@ export const taskApiService = {
     });
   },
 };
+// 👤 PERFIL API
+export const perfilService = {
+  get: async (token) => {
+    const res = await fetch(`${BASE_URL}/perfil/`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || "Error al obtener perfil");
+    }
+
+    return data;
+  },
+
+  delete: async (token) => {
+    const res = await fetch(`${BASE_URL}/eliminar/`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return await res.json();
+  },
+};
