@@ -24,3 +24,15 @@ const logout = async () => {
   );
 };
 
+const [loading, setLoading] = useState(true);
+
+useEffect(() => {
+  const cargarToken = async () => {
+    const savedToken = await AsyncStorage.getItem("token");
+    if (savedToken) setToken(savedToken);
+    setLoading(false);
+  };
+
+  cargarToken();
+}, []);
+
