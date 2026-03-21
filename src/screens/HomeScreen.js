@@ -1,65 +1,24 @@
-import React, {useContext} from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
+import React, { useContext, useEffect, useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  ActivityIndicator,
+} from "react-native";
 import { AuthContext } from "../content/authContent";
-import { useEffect, useState } from "react";
 import { perfilService } from "../api/apiService";
 
+const HomeScreen = ({ navigation }) => {
+  const { token, logout } = useContext(AuthContext);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-const HomeScreen = ({navigation}) => {
-  const {logout} = useContext(AuthContext);
-  if (loading) {
-  return <ActivityIndicator size="large" />;
-}
+  useEffect(() => {
+    cargarPerfil();
+  }, []);
 
-  return (
-    <View>
-      <View>
-        <Text style={StyleSheet.welcome}>
-          Hola, {user?.email}
-        </Text>
-        {user?.foto_url && (
-          <Image
-    source={{ uri: user.foto_url }}
-    style={{ width: 100, height: 100, borderRadius: 50 }}
-         />
-        )}
-        <Text style={StyleSheet.sub}>
-          Bienvenido al panel principal
-        </Text>
-      </View>
-      <View style={style.menuGrid}>
-        <TouchableOpacity style={style.grid} onPress={() => navigation.navigate('Tasks')}>
-            <Text style={styles.cardIcon}>📋</Text>
-            <Text style={styles.cardText}>Gestionar Tareas</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.card} onPress={logout}>
-            <Text style={styles.cardIcon}>🚪</Text>
-            <Text style={styles.cardText}>Cerrar Sesión</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-};
-
-const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: '#f0f2f5', padding: 20},
-  header: {marginTop: 60, marginBottom: 30},
-  welcome: {fontSize: 28, fontWeight: 'bold', color: '#39A900'},
-  sub: {fontSize: 16, color: '#666'},
-  menuGrid: {flexDirection: 'row', justifyContent: 'space-between'},
-  card: {backgroundColor: '#fff', width: '48%', padding: 20, borderRadius: 15, elevation: 4},
-  cardIcon: {fontSize: 40, marginBottom: 10},
-  cardText: {fontWeight: 'bold', color: '#333'}
-});
-export default HomeScreen;
-
-
-const { token } = useContext(AuthContext);
-const [user, setUser] = useState(null);
-const [loading, setLoading] = useState(true);
-
-useEffect(() => {
   const cargarPerfil = async () => {
     try {
       const data = await perfilService.get(token);
@@ -71,5 +30,62 @@ useEffect(() => {
     }
   };
 
-  cargarPerfil();
-}, []);
+  if (loading) {
+    return <ActivityIndicator size="large" style={{ marginTop: 50 }} />;
+  }
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        {user?.foto_url && (
+          <Image source={{ uri: user.foto_url }} style={styles.avatar} />
+        )}
+
+        <Text style={styles.welcome}>{user?.email}</Text>
+        <Text style={styles.sub}>Rol: {user?.rol}</Text>
+      </View>
+
+      <View style={styles.menuGrid}>
+        <TouchableOpacity
+          style={styles.card}
+          onPress={() => navigation.navigate("Tasks")}
+        >
+          <Text style={styles.cardIcon}>📋</Text>
+          <Text style={styles.cardText}>Tareas</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.card}
+          onPress={logout}
+        >
+          <Text style={styles.cardIcon}>🚪</Text>
+          <Text style={styles.cardText}>Salir</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};
+
+export default HomeScreen;
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 20, backgroundColor: "#f5f5f5" },
+  header: { alignItems: "center", marginTop: 40 },
+  avatar: { width: 100, height: 100, borderRadius: 50, marginBottom: 10 },
+  welcome: { fontSize: 20, fontWeight: "bold" },
+  sub: { color: "gray" },
+  menuGrid: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 40,
+  },
+  card: {
+    backgroundColor: "#fff",
+    width: "48%",
+    padding: 20,
+    borderRadius: 15,
+    alignItems: "center",
+  },
+  cardIcon: { fontSize: 30 },
+  cardText: { marginTop: 10 },
+});
