@@ -1,17 +1,28 @@
 import React, {useContext} from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
 import { AuthContext } from "../content/authContent";
+import { useEffect, useState } from "react";
+import { perfilService } from "../api/apiService";
 
 
 const HomeScreen = ({navigation}) => {
   const {logout} = useContext(AuthContext);
+  if (loading) {
+  return <ActivityIndicator size="large" />;
+}
 
   return (
     <View>
       <View>
         <Text style={StyleSheet.welcome}>
-          Hola, desarrollador!
+          Hola, {user?.email}
         </Text>
+        {user?.foto_url && (
+          <Image
+    source={{ uri: user.foto_url }}
+    style={{ width: 100, height: 100, borderRadius: 50 }}
+         />
+        )}
         <Text style={StyleSheet.sub}>
           Bienvenido al panel principal
         </Text>
@@ -42,3 +53,23 @@ const styles = StyleSheet.create({
   cardText: {fontWeight: 'bold', color: '#333'}
 });
 export default HomeScreen;
+
+
+const { token } = useContext(AuthContext);
+const [user, setUser] = useState(null);
+const [loading, setLoading] = useState(true);
+
+useEffect(() => {
+  const cargarPerfil = async () => {
+    try {
+      const data = await perfilService.get(token);
+      setUser(data);
+    } catch (e) {
+      console.log(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  cargarPerfil();
+}, []);
