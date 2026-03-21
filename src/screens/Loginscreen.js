@@ -27,7 +27,7 @@ const LoginScreen = () => {
 
     try {
       const data = await loginService(email, password);
-      login(data.jwt); // 🔥 importante
+      login(data.token);
     } catch (e) {
       Alert.alert("Error", e.message);
     } finally {
