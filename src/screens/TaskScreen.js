@@ -1,11 +1,5 @@
 import React, { useEffect, useState, useContext } from "react";
-import {
-  View,
-  Text,
-  FlatList,
-  Button,
-  TextInput,
-} from "react-native";
+import { View, Text, FlatList, Button, TextInput } from "react-native";
 import { taskApiService } from "../api/apiService";
 import { AuthContext } from "../content/authContent";
 
@@ -15,15 +9,21 @@ const TaskScreen = () => {
   const [title, setTitle] = useState("");
 
   const loadTasks = async () => {
-    const data = await taskApiService.getAll(token);
-    setTasks(data);
+    try {
+      const data = await taskApiService.getAll(token);
+      setTasks(data);
+    } catch (e) {
+      console.log(e);
+    }
   };
 
   useEffect(() => {
-    loadTasks();
-  }, []);
+    if (token) loadTasks();
+  }, [token]);
 
   const createTask = async () => {
+    if (!title) return;
+
     await taskApiService.create(token, { titulo: title });
     setTitle("");
     loadTasks();
@@ -40,7 +40,7 @@ const TaskScreen = () => {
 
       <FlatList
         data={tasks}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item, index) => index.toString()}
         renderItem={({ item }) => (
           <View>
             <Text>{item.titulo}</Text>

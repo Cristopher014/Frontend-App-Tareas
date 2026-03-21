@@ -16,8 +16,8 @@ const HomeScreen = ({ navigation }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    cargarPerfil();
-  }, []);
+    if (token) cargarPerfil();
+  }, [token]);
 
   const cargarPerfil = async () => {
     try {
@@ -54,10 +54,7 @@ const HomeScreen = ({ navigation }) => {
           <Text style={styles.cardText}>Tareas</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={styles.card}
-          onPress={logout}
-        >
+        <TouchableOpacity style={styles.card} onPress={logout}>
           <Text style={styles.cardIcon}>🚪</Text>
           <Text style={styles.cardText}>Salir</Text>
         </TouchableOpacity>

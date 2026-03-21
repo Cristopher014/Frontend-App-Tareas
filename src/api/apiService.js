@@ -13,12 +13,10 @@ export const loginService = async (email, password) => {
 
     const data = await response.json();
 
-    // ✅ correcto
     if (!response.ok) {
       throw new Error(data.error || "Error al iniciar sesión");
     }
 
-    // 🔥 guardar token automáticamente (pro)
     await AsyncStorage.setItem("token", data.token);
 
     return data;
@@ -27,22 +25,18 @@ export const loginService = async (email, password) => {
   }
 };
 
-// 📦 API TAREAS PRO
+// 📋 TAREAS
 export const taskApiService = {
-  
-  // 📋 LISTAR
   getAll: async (token) => {
     const res = await fetch(`${BASE_URL}/tareas/`, {
       headers: {
-        Authorization: `Bearer ${token}`, // ✅ espacio corregido
+        Authorization: `Bearer ${token}`,
       },
     });
 
-    const data = await res.json();
-    return data;
+    return await res.json();
   },
 
-  // ➕ CREAR
   create: async (token, task) => {
     const res = await fetch(`${BASE_URL}/tareas/`, {
       method: "POST",
@@ -56,7 +50,6 @@ export const taskApiService = {
     return await res.json();
   },
 
-  // ✏️ EDITAR
   update: async (token, id, task) => {
     const res = await fetch(`${BASE_URL}/tareas/${id}/`, {
       method: "PUT",
@@ -70,7 +63,6 @@ export const taskApiService = {
     return await res.json();
   },
 
-  // ❌ ELIMINAR
   delete: async (token, id) => {
     await fetch(`${BASE_URL}/tareas/${id}/`, {
       method: "DELETE",
@@ -80,11 +72,11 @@ export const taskApiService = {
     });
   },
 };
-// 👤 PERFIL API
+
+// 👤 PERFIL
 export const perfilService = {
   get: async (token) => {
     const res = await fetch(`${BASE_URL}/perfil/`, {
-      method: "GET",
       headers: {
         Authorization: `Bearer ${token}`,
       },

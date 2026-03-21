@@ -1,21 +1,31 @@
-import React, { createContext, useState } from "react";
-import { useEffect } from "react";
+import React, { createContext, useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-const login = async (userToken) => {
-  setToken(userToken);
-  await AsyncStorage.setItem("token", userToken);
-};
+  useEffect(() => {
+    const cargarToken = async () => {
+      const savedToken = await AsyncStorage.getItem("token");
+      if (savedToken) setToken(savedToken);
+      setLoading(false);
+    };
 
-const logout = async () => {
-  setToken(null);
-  await AsyncStorage.removeItem("token");
-};
+    cargarToken();
+  }, []);
+
+  const login = async (userToken) => {
+    setToken(userToken);
+    await AsyncStorage.setItem("token", userToken);
+  };
+
+  const logout = async () => {
+    setToken(null);
+    await AsyncStorage.removeItem("token");
+  };
 
   return (
     <AuthContext.Provider value={{ token, login, logout, loading }}>
@@ -23,16 +33,3 @@ const logout = async () => {
     </AuthContext.Provider>
   );
 };
-
-const [loading, setLoading] = useState(true);
-
-useEffect(() => {
-  const cargarToken = async () => {
-    const savedToken = await AsyncStorage.getItem("token");
-    if (savedToken) setToken(savedToken);
-    setLoading(false);
-  };
-
-  cargarToken();
-}, []);
-
