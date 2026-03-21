@@ -4,8 +4,8 @@ import { createStackNavigator } from "@react-navigation/stack";
 
 import { AuthProvider, AuthContext } from "./src/content/authContent";
 import HomeScreen from "./src/screens/HomeScreen";
-import LoginScreen from "./src/screens/Loginscreen";
-import TaskScreen from "./src/screens/TaskScreen";
+import LoginScreen from "./src/screens/Loginscreen"; 
+import TaskScreen from "./src/screens/TaskScreen";;
 
 const Stack = createStackNavigator();
 
