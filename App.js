@@ -1,21 +1,27 @@
 import React, { useContext } from "react";
 import { NavigationContainer } from "@react-navigation/native";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
-
+import { createStackNavigator } from "@react-navigation/stack";
 import { AuthProvider, AuthContext } from "./src/content/authContent";
-import LoginScreen from "./src/screens/Loginscreen";
+
 import HomeScreen from "./src/screens/HomeScreen";
+import LoginScreen from "./src/screens/Loginscreen";
+import TaskScreen from "./src/screens/TaskScreen";
 
-const Stack = createNativeStackNavigator();
+const Stack = createStackNavigator();
 
-const AppNavigator = () => {
-  const { token } = useContext(AuthContext);
+const Navigation = () => {
+  const { token, loading } = useContext(AuthContext);
+
+  if (loading) return null;
 
   return (
     <NavigationContainer>
       <Stack.Navigator>
         {token ? (
-          <Stack.Screen name="Home" component={HomeScreen} />
+          <>
+            <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen name="Tasks" component={TaskScreen} />
+          </>
         ) : (
           <Stack.Screen name="Login" component={LoginScreen} />
         )}
@@ -27,7 +33,7 @@ const AppNavigator = () => {
 export default function App() {
   return (
     <AuthProvider>
-      <AppNavigator />
+      <Navigation />
     </AuthProvider>
   );
 }
